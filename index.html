@@ -94,7 +94,7 @@
     nav ul {
       display: flex;
       list-style: none;
-      gap: 1.5rem;
+      gap: 1.35rem;
     }
 
     nav a {
@@ -242,6 +242,35 @@
       padding: 1.5rem;
       box-shadow: 0 24px 48px rgba(19, 20, 23, 0.08);
       position: relative;
+      user-select: none;
+    }
+
+    .touch-zone {
+      position: relative;
+      cursor: pointer;
+      padding-bottom: 4px;
+    }
+
+    .touch-hint {
+      position: absolute;
+      top: -10px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.65rem;
+      background: var(--joint-dark);
+      color: #9CA3AF;
+      padding: 0.15rem 0.6rem;
+      border-radius: 999px;
+      border: 1px solid var(--border-dark);
+      transition: all 0.2s;
+      white-space: nowrap;
+      z-index: 5;
+    }
+
+    .touch-zone:hover .touch-hint {
+      color: #fff;
+      border-color: var(--visor-color, var(--accent-orange));
     }
 
     .visor-ears {
@@ -260,23 +289,63 @@
       transition: border-color 0.3s ease, transform 0.3s ease;
     }
 
-    .visor-wrapper:hover .ear.left { transform: rotate(-6deg); }
-    .visor-wrapper:hover .ear.right { transform: rotate(6deg); }
+    .visor-wrapper:hover .ear.left,
+    .visor-wrapper.petted .ear.left { transform: rotate(-10deg) translateY(-2px); }
+    .visor-wrapper:hover .ear.right,
+    .visor-wrapper.petted .ear.right { transform: rotate(10deg) translateY(-2px); }
 
     .visor-screen {
-      background: #0B0C0E;
+      background: #090A0D;
       border-radius: 24px;
-      height: 250px;
+      height: 260px;
       position: relative;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
       border: 4px solid #22252D;
-      box-shadow: inset 0 0 30px rgba(0, 0, 0, 0.9), 0 0 25px var(--visor-glow, rgba(255, 85, 0, 0.25));
+      box-shadow: inset 0 0 36px rgba(0, 0, 0, 0.95), 0 0 25px var(--visor-glow, rgba(255, 85, 0, 0.25));
       overflow: hidden;
       cursor: pointer;
       transition: box-shadow 0.3s ease;
+    }
+
+    /* Tinted acrylic & subtle TFT pixel matrix effect */
+    .visor-screen::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(255, 255, 255, 0.025) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
+      background-size: 4px 4px;
+      pointer-events: none;
+      z-index: 3;
+    }
+
+    .visor-acrylic-glare {
+      position: absolute;
+      top: -40%;
+      left: -20%;
+      width: 140%;
+      height: 75%;
+      background: linear-gradient(180deg, rgba(255,255,255,0.07) 0%, rgba(255,255,255,0) 100%);
+      transform: rotate(-8deg);
+      pointer-events: none;
+      z-index: 4;
+    }
+
+    .visor-top-hud {
+      position: absolute;
+      top: 12px;
+      left: 16px;
+      right: 16px;
+      display: flex;
+      justify-content: space-between;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.66rem;
+      color: #6B7280;
+      z-index: 5;
     }
 
     .visor-led-strip {
@@ -289,39 +358,60 @@
       background: var(--visor-color, var(--accent-orange));
       box-shadow: 0 0 15px var(--visor-color, var(--accent-orange));
       transition: all 0.3s ease;
+      z-index: 5;
     }
 
     .eyes-container {
       display: flex;
       gap: 3.2rem;
       align-items: center;
+      transition: transform 0.12s ease-out;
+      z-index: 2;
     }
 
     .eye {
-      width: 54px;
-      height: 68px;
+      width: 56px;
+      height: 72px;
       background: var(--visor-color, var(--accent-orange));
-      border-radius: 24px;
-      box-shadow: 0 0 22px var(--visor-color, var(--accent-orange));
+      border-radius: 26px;
+      box-shadow: 0 0 24px var(--visor-color, var(--accent-orange));
       position: relative;
-      animation: blink 5s infinite;
-      transition: all 0.3s ease;
+      animation: blink 5.5s infinite;
+      transition: height 0.25s ease, width 0.25s ease, border-radius 0.25s ease, background 0.3s ease, box-shadow 0.3s ease, transform 0.25s ease;
+      overflow: hidden;
     }
 
-    .eye::after {
-      content: '';
+    .eye-glint {
       position: absolute;
-      top: 12px;
-      right: 12px;
-      width: 12px;
-      height: 12px;
-      background: rgba(255, 255, 255, 0.75);
+      top: 13px;
+      right: 13px;
+      width: 13px;
+      height: 13px;
+      background: rgba(255, 255, 255, 0.85);
       border-radius: 50%;
+      transition: transform 0.1s ease-out;
     }
 
+    .eye-glint-sub {
+      position: absolute;
+      top: 29px;
+      right: 10px;
+      width: 6px;
+      height: 6px;
+      background: rgba(255, 255, 255, 0.55);
+      border-radius: 50%;
+      transition: transform 0.1s ease-out;
+    }
+
+    /* Eye Expressions */
     .eye.happy {
       height: 34px;
-      border-radius: 34px 34px 6px 6px;
+      border-radius: 36px 36px 8px 8px;
+      transform: translateY(-4px);
+    }
+    .eye.happy .eye-glint,
+    .eye.happy .eye-glint-sub {
+      opacity: 0.4;
     }
 
     .eye.alert {
@@ -329,21 +419,41 @@
       border-radius: 8px;
     }
 
+    .eye.curious.left {
+      height: 78px;
+      width: 60px;
+    }
+    .eye.curious.right {
+      height: 54px;
+      width: 52px;
+    }
+
+    .eye.sleepy {
+      height: 14px;
+      border-radius: 10px;
+      opacity: 0.75;
+    }
+    .eye.sleepy .eye-glint,
+    .eye.sleepy .eye-glint-sub {
+      opacity: 0;
+    }
+
     @keyframes blink {
-      0%, 94%, 100% { transform: scaleY(1); }
-      97% { transform: scaleY(0.08); }
+      0%, 93%, 100% { clip-path: inset(0 0 0 0 round 26px); }
+      96% { clip-path: inset(46% 0 46% 0 round 26px); }
     }
 
     .visor-status-text {
-      margin-top: 1.2rem;
+      margin-top: 1.25rem;
       font-family: 'JetBrains Mono', monospace;
-      font-size: 0.78rem;
+      font-size: 0.76rem;
       color: #9CA3AF;
       letter-spacing: 0.05em;
+      z-index: 5;
     }
 
     .led-controls {
-      margin-top: 1.25rem;
+      margin-top: 1.15rem;
       display: flex;
       flex-wrap: wrap;
       gap: 0.45rem;
@@ -390,7 +500,7 @@
 
     .section-header p {
       color: var(--text-muted);
-      max-width: 680px;
+      max-width: 700px;
     }
 
     /* Profile Switcher & Cards */
@@ -536,6 +646,73 @@
       border-bottom: none;
     }
 
+    /* Dedicated Face & Eyes Sandbox */
+    .face-lab {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 2rem;
+      align-items: stretch;
+    }
+
+    .face-lab-panel {
+      background: var(--surface-white);
+      border: 1px solid var(--border-light);
+      border-radius: 24px;
+      padding: 2rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .emotion-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin: 1.25rem 0;
+    }
+
+    .emo-pill {
+      padding: 0.5rem 0.95rem;
+      border-radius: 10px;
+      border: 1px solid var(--border-light);
+      background: var(--bg-white);
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .emo-pill:hover, .emo-pill.active {
+      background: var(--accent-orange);
+      color: #fff;
+      border-color: var(--accent-orange);
+    }
+
+    .led-legend {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 0.75rem;
+      margin-top: 1rem;
+    }
+
+    .legend-row {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+      padding: 0.65rem 0.85rem;
+      background: var(--bg-white);
+      border-radius: 12px;
+      border: 1px solid var(--border-light);
+      font-size: 0.86rem;
+    }
+
+    .legend-dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
     /* Architecture Diagram Box */
     .arch-box {
       background: var(--joint-dark);
@@ -658,9 +835,10 @@
     }
 
     @media (max-width: 900px) {
-      .hero-grid { grid-template-columns: 1fr; }
+      .hero-grid, .face-lab { grid-template-columns: 1fr; }
       nav ul { display: none; }
       .grid-2 { grid-template-columns: 1fr; }
+      .led-legend { grid-template-columns: 1fr; }
     }
   </style>
 </head>
@@ -675,10 +853,11 @@
       </a>
       <nav>
         <ul>
+          <li><a href="#face-vision">Глаза и мордочка</a></li>
           <li><a href="#profiles">Профили</a></li>
           <li><a href="#architecture">Архитектура</a></li>
           <li><a href="#capabilities">Возможности</a></li>
-          <li><a href="#status">Статус и тесты</a></li>
+          <li><a href="#status">Статус</a></li>
           <li><a href="#roadmap">Маршрут</a></li>
         </ul>
       </nav>
@@ -694,12 +873,12 @@
         <h1>От одной сервы до умного робота-компаньона</h1>
         <p class="hero-subtitle">
           Инженерный проект четвероногого робота с 12 степенями свободы, бело-чёрным корпусом,
-          анимированной мордочкой и локальным ИИ. Разрабатывается командой из двух участников:
+          выразительной электронной мордочкой и локальным ИИ. Разрабатывается командой из двух участников:
           от стендовых испытаний до автономного поведения.
         </p>
         <div class="hero-actions">
           <a href="#next-actions" class="btn btn-primary">Ближайшие действия (Этап M1)</a>
-          <a href="#profiles" class="btn btn-dark">Сравнить KODA-mini и v1.0</a>
+          <a href="#face-vision" class="btn btn-dark">Протестировать глаза KODA</a>
         </div>
         <div class="hero-metrics">
           <div class="metric-item">
@@ -719,34 +898,141 @@
 
       <!-- Interactive Visor -->
       <div class="visor-wrapper" id="visorCard">
-        <div class="visor-ears">
-          <div class="ear left"></div>
-          <div class="ear right"></div>
+        <div class="touch-zone" id="touchZone" title="Датчик TTP223: нажмите, чтобы погладить KODA по голове">
+          <span class="touch-hint">TTP223 TOUCH · ПОГЛАДИТЬ</span>
+          <div class="visor-ears">
+            <div class="ear left"></div>
+            <div class="ear right"></div>
+          </div>
         </div>
-        <div class="visor-screen" id="visorScreen" title="Нажмите, чтобы сменить выражение глаз">
-          <div class="eyes-container">
-            <div class="eye" id="eyeLeft"></div>
-            <div class="eye" id="eyeRight"></div>
+        <div class="visor-screen" id="visorScreen" title="Двигайте курсором — глаза следят; клик — сменить состояние">
+          <div class="visor-acrylic-glare"></div>
+          <div class="visor-top-hud">
+            <span>ST7789 240×320</span>
+            <span id="eyeHudCoords">GAZE: 0, 0</span>
+          </div>
+          <div class="eyes-container" id="eyesContainer">
+            <div class="eye left" id="eyeLeft">
+              <div class="eye-glint"></div>
+              <div class="eye-glint-sub"></div>
+            </div>
+            <div class="eye right" id="eyeRight">
+              <div class="eye-glint"></div>
+              <div class="eye-glint-sub"></div>
+            </div>
           </div>
           <div class="visor-status-text" id="visorStatusText">STATE: NORMAL_OPERATION · WS2812B</div>
           <div class="visor-led-strip"></div>
         </div>
         <div class="led-controls">
           <button class="led-btn active" onclick="setVisorMode('#FF5500', 'NORMAL_OPERATION', 'normal', this)">
-            <span class="led-swatch" style="background:#FF5500"></span>Обычная работа
+            <span class="led-swatch" style="background:#FF5500"></span>Работа
           </button>
           <button class="led-btn" onclick="setVisorMode('#38BDF8', 'ACTIVE_DIALOG', 'happy', this)">
             <span class="led-swatch" style="background:#38BDF8"></span>Общение
           </button>
-          <button class="led-btn" onclick="setVisorMode('#A855F7', 'LOCAL_AI_THINKING', 'normal', this)">
-            <span class="led-swatch" style="background:#A855F7"></span>Работа ИИ
+          <button class="led-btn" onclick="setVisorMode('#A855F7', 'LOCAL_AI_THINKING', 'curious', this)">
+            <span class="led-swatch" style="background:#A855F7"></span>ИИ думает
+          </button>
+          <button class="led-btn" onclick="setVisorMode('#F8FAFC', 'EXPLORING_SPACE', 'curious', this)">
+            <span class="led-swatch" style="background:#E2E8F0"></span>Поиск
           </button>
           <button class="led-btn" onclick="setVisorMode('#10B981', 'CHARGED_100%', 'happy', this)">
             <span class="led-swatch" style="background:#10B981"></span>Заряжен
           </button>
           <button class="led-btn" onclick="setVisorMode('#EF4444', 'LOW_BATTERY / ERR', 'alert', this)">
-            <span class="led-swatch" style="background:#EF4444"></span>Ошибка / Заряд
+            <span class="led-swatch" style="background:#EF4444"></span>Ошибка
           </button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Dedicated Face, Eyes & Sensory Head Section -->
+  <section id="face-vision" style="background: #EFF1F5;">
+    <div class="container">
+      <div class="section-header">
+        <h2>Электронная мордочка, глаза и восприятие</h2>
+        <p>
+          Вместо двух отдельных OLED-матриц KODA использует единый широкоформатный дисплей за тонированным акрилом 1–2 мм —
+          это создаёт эффект цельного тёмного визора, на котором анимируются глаза, мимика и системные статусы.
+        </p>
+      </div>
+
+      <div class="face-lab">
+        <!-- Left: Emotion & Eye Behavior Controls + LED Codes -->
+        <div class="face-lab-panel">
+          <div>
+            <h3>Мимика глаз и световая индикация <span class="badge b-verified">KODA FACE</span></h3>
+            <p style="font-size:0.9rem; color:var(--text-muted); margin-top:0.35rem;">
+              Поведение глаз связано с виртуальными потребностями (любопытство, общение, отдых, осторожность) и аппаратными датчиками:
+            </p>
+
+            <div class="emotion-pills">
+              <button class="emo-pill active" onclick="setEyeExpression('normal', 'Базовый взгляд + периодическое моргание', this)">Обычный</button>
+              <button class="emo-pill" onclick="setEyeExpression('happy', 'Прищур радости (реакция на TTP223)', this)">Поглаживание</button>
+              <button class="emo-pill" onclick="setEyeExpression('curious', 'Асимметричный прищур (поиск объекта / YOLO)', this)">Любопытство</button>
+              <button class="emo-pill" onclick="setEyeExpression('sleepy', 'Режим энергосбережения и отдыха', this)">Сон / Отдых</button>
+              <button class="emo-pill" onclick="setEyeExpression('alert', 'Препятствие VL53L1X или критический крен', this)">Тревога</button>
+            </div>
+
+            <div style="background:var(--bg-white); padding:0.85rem 1rem; border-radius:12px; border:1px solid var(--border-light); font-size:0.86rem;">
+              <strong>Активный паттерн:</strong> <span id="emoDesc" style="color:var(--text-muted);">Базовый взгляд + периодическое моргание</span>
+            </div>
+          </div>
+
+          <div style="margin-top:1.5rem;">
+            <strong style="font-size:0.85rem; text-transform:uppercase; letter-spacing:0.04em; color:var(--text-muted);">Цветовые статусы подсветки WS2812B</strong>
+            <div class="led-legend">
+              <div class="legend-row"><span class="legend-dot" style="background:#FF5500"></span><span><strong>Оранжевый</strong> — обычная работа</span></div>
+              <div class="legend-row"><span class="legend-dot" style="background:#38BDF8"></span><span><strong>Голубой</strong> — активное общение</span></div>
+              <div class="legend-row"><span class="legend-dot" style="background:#10B981"></span><span><strong>Зелёный</strong> — зарядка завершена</span></div>
+              <div class="legend-row"><span class="legend-dot" style="background:#EF4444"></span><span><strong>Красный</strong> — ошибка / низкий заряд</span></div>
+              <div class="legend-row"><span class="legend-dot" style="background:#A855F7"></span><span><strong>Фиолетовый</strong> — работа локального ИИ</span></div>
+              <div class="legend-row"><span class="legend-dot" style="background:#CBD5E1"></span><span><strong>Белый</strong> — исследование пространства</span></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right: Hardware Breakdown of Head -->
+        <div class="face-lab-panel">
+          <div>
+            <h3>Аппаратная начинка головы <span class="badge b-assumption">v1.0 & MINI</span></h3>
+            <p style="font-size:0.9rem; color:var(--text-muted); margin-top:0.35rem;">
+              В стартовом <strong>KODA-mini</strong> мордочка отвечает за глаза, моргание и статус заряда/наклона.
+              В полной версии <strong>KODA v1.0</strong> голова становится полноценным мультимодальным узлом:
+            </p>
+            <ul style="list-style:none; margin-top:1rem;">
+              <li style="padding:0.55rem 0; border-bottom:1px dashed var(--border-light); display:flex; justify-content:space-between; gap:1rem; font-size:0.91rem;">
+                <span><strong>TFT IPS ST7789 2.4″</strong> (240×320 SPI)</span>
+                <span style="color:var(--text-muted); text-align:right;">Единый экран обоих глаз и анимаций</span>
+              </li>
+              <li style="padding:0.55rem 0; border-bottom:1px dashed var(--border-light); display:flex; justify-content:space-between; gap:1rem; font-size:0.91rem;">
+                <span><strong>Тонированный акрил</strong> (1–2 мм)</span>
+                <span style="color:var(--text-muted); text-align:right;">Эффект монолитного чёрного стекла</span>
+              </li>
+              <li style="padding:0.55rem 0; border-bottom:1px dashed var(--border-light); display:flex; justify-content:space-between; gap:1rem; font-size:0.91rem;">
+                <span><strong>XIAO ESP32S3 Sense</strong> <span class="badge b-simulated">v1.0</span></span>
+                <span style="color:var(--text-muted); text-align:right;">Камера (зрение) + микрофон (слух)</span>
+              </li>
+              <li style="padding:0.55rem 0; border-bottom:1px dashed var(--border-light); display:flex; justify-content:space-between; gap:1rem; font-size:0.91rem;">
+                <span><strong>MAX98357A + 4 Ом 3 Вт</strong> <span class="badge b-simulated">v1.0</span></span>
+                <span style="color:var(--text-muted); text-align:right;">Цифровой I²S звук и голос Piper TTS</span>
+              </li>
+              <li style="padding:0.55rem 0; border-bottom:1px dashed var(--border-light); display:flex; justify-content:space-between; gap:1rem; font-size:0.91rem;">
+                <span><strong>VL53L1X + TTP223</strong> <span class="badge b-simulated">v1.0</span></span>
+                <span style="color:var(--text-muted); text-align:right;">Дистанция спереди и сенсор поглаживания</span>
+              </li>
+              <li style="padding:0.55rem 0; display:flex; justify-content:space-between; gap:1rem; font-size:0.91rem;">
+                <span><strong>Опция: 4 × MG90S</strong> <span class="badge b-assumption">ОПЦИЯ</span></span>
+                <span style="color:var(--text-muted); text-align:right;">Двухосевая шея (Pan-Tilt) и подвижные уши</span>
+              </li>
+            </ul>
+          </div>
+
+          <div style="margin-top:1.25rem; padding-top:1rem; border-top:1px solid var(--border-light); font-size:0.84rem; color:var(--text-muted);">
+            Примечание: в первой ревизии ушки фиксированные (PETG/TPU), а блики на акриле проверяются на тестовых купонах перед финальной сборкой головы.
+          </div>
         </div>
       </div>
     </div>
@@ -805,7 +1091,7 @@
             </tr>
             <tr>
               <td><strong>Мордочка и мультимедиа</strong></td>
-              <td class="col-mini highlight-col">Простой TFT-экран и световая индикация</td>
+              <td class="col-mini highlight-col">Простой TFT-экран (глаза, моргание) и свет</td>
               <td class="col-full">TFT IPS 2.4″ ST7789, камера, микрофон, MAX98357A, WS2812B</td>
             </tr>
             <tr>
@@ -1057,44 +1343,88 @@
   </footer>
 
   <script>
-    // Interactive Visor Mode Switcher
-    function setVisorMode(color, statusText, eyeState, btn) {
-      const screen = document.getElementById('visorScreen');
-      const card = document.getElementById('visorCard');
-      const textEl = document.getElementById('visorStatusText');
-      const eyeL = document.getElementById('eyeLeft');
-      const eyeR = document.getElementById('eyeRight');
+    const eyeL = document.getElementById('eyeLeft');
+    const eyeR = document.getElementById('eyeRight');
+    const eyesContainer = document.getElementById('eyesContainer');
+    const visorScreen = document.getElementById('visorScreen');
+    const visorCard = document.getElementById('visorCard');
+    const textEl = document.getElementById('visorStatusText');
+    const hudCoords = document.getElementById('eyeHudCoords');
 
-      card.style.setProperty('--visor-color', color);
-      screen.style.setProperty('--visor-color', color);
-      screen.style.setProperty('--visor-glow', color + '44');
+    // Apply eye expression class
+    function applyEyeClass(eyeState) {
+      eyeL.className = 'eye left';
+      eyeR.className = 'eye right';
+      if (eyeState && eyeState !== 'normal') {
+        eyeL.classList.add(eyeState);
+        eyeR.classList.add(eyeState);
+      }
+    }
+
+    // Interactive Visor Mode Switcher (LED + Expression)
+    function setVisorMode(color, statusText, eyeState, btn) {
+      visorCard.style.setProperty('--visor-color', color);
+      visorScreen.style.setProperty('--visor-color', color);
+      visorScreen.style.setProperty('--visor-glow', color + '44');
       textEl.textContent = 'STATE: ' + statusText + ' · WS2812B';
 
-      eyeL.className = 'eye';
-      eyeR.className = 'eye';
-      if (eyeState === 'happy') {
-        eyeL.classList.add('happy');
-        eyeR.classList.add('happy');
-      } else if (eyeState === 'alert') {
-        eyeL.classList.add('alert');
-        eyeR.classList.add('alert');
-      }
+      applyEyeClass(eyeState);
 
       document.querySelectorAll('.led-btn').forEach(b => b.classList.remove('active'));
       if (btn) btn.classList.add('active');
     }
 
+    // Emotion Sandbox Switcher
+    function setEyeExpression(eyeState, desc, pill) {
+      applyEyeClass(eyeState);
+      document.getElementById('emoDesc').textContent = desc;
+      textEl.textContent = 'EYE_EXPR: ' + eyeState.toUpperCase() + ' · ST7789';
+
+      document.querySelectorAll('.emo-pill').forEach(p => p.classList.remove('active'));
+      if (pill) pill.classList.add('active');
+    }
+
+    // Touch Sensor TTP223 Interaction (Petting KODA's head)
+    const touchZone = document.getElementById('touchZone');
+    let petTimeout;
+    touchZone.addEventListener('click', () => {
+      visorCard.classList.add('petted');
+      applyEyeClass('happy');
+      textEl.textContent = 'TTP223: HEAD_PET_DETECTED · HAPPY';
+      clearTimeout(petTimeout);
+      petTimeout = setTimeout(() => {
+        visorCard.classList.remove('petted');
+      }, 1800);
+    });
+
+    // Eye Gaze Tracking following cursor
+    document.addEventListener('mousemove', (e) => {
+      const rect = visorScreen.getBoundingClientRect();
+      const centerX = rect.left + rect.width / 2;
+      const centerY = rect.top + rect.height / 2;
+
+      const dx = Math.max(-1, Math.min(1, (e.clientX - centerX) / 420));
+      const dy = Math.max(-1, Math.min(1, (e.clientY - centerY) / 300));
+
+      const moveX = (dx * 16).toFixed(1);
+      const moveY = (dy * 11).toFixed(1);
+
+      eyesContainer.style.transform = `translate(${moveX}px, ${moveY}px)`;
+      hudCoords.textContent = `GAZE: ${Math.round(dx * 25)}°, ${Math.round(dy * 18)}°`;
+    });
+
     // Click on screen cycles emotions
     const modes = [
       ['#FF5500', 'NORMAL_OPERATION', 'normal'],
       ['#38BDF8', 'ACTIVE_DIALOG', 'happy'],
-      ['#A855F7', 'LOCAL_AI_THINKING', 'normal'],
+      ['#A855F7', 'LOCAL_AI_THINKING', 'curious'],
+      ['#F8FAFC', 'EXPLORING_SPACE', 'curious'],
       ['#10B981', 'CHARGED_100%', 'happy'],
       ['#EF4444', 'LOW_BATTERY / ERR', 'alert']
     ];
     let currentModeIdx = 0;
 
-    document.getElementById('visorScreen').addEventListener('click', () => {
+    visorScreen.addEventListener('click', () => {
       currentModeIdx = (currentModeIdx + 1) % modes.length;
       const btns = document.querySelectorAll('.led-btn');
       setVisorMode(modes[currentModeIdx][0], modes[currentModeIdx][1], modes[currentModeIdx][2], btns[currentModeIdx]);
